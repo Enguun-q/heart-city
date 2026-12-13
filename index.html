@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart City</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a comic book. Cool clinical paper, inked panels with offset shadows, one red blood cell narrator. */
+:root{
+  --paper:#E8EDF5; --panel:#FFFFFF; --ink:#16203A; --ink-soft:#56627C; --line:#C5CFDE; --tint:#F3F6FA;
+  --red:#C81D39; --blue:#2A64C8; --fill-o:#D21F3C; --fill-d:#2E6BD1; --muscle:#EDB0B8; --gold:#F0B323; --gold-soft:#FBE7B0; --bubble:#FFFFFF;
+  --display:'Bangers',Impact,'Arial Black',sans-serif; --body:'Nunito',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1422; --panel:#161F33; --ink:#E6EBF5; --ink-soft:#9BA7BE; --line:#2C3853; --tint:#1C2740;
+  --red:#FF6179; --blue:#7EA8FF; --fill-o:#C42D47; --fill-d:#3A6CCB; --muscle:#7B3343; --gold:#F4C443; --gold-soft:#4A3B12; --bubble:#202B45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1422; --panel:#161F33; --ink:#E6EBF5; --ink-soft:#9BA7BE; --line:#2C3853; --tint:#1C2740;
+  --red:#FF6179; --blue:#7EA8FF; --fill-o:#C42D47; --fill-d:#3A6CCB; --muscle:#7B3343; --gold:#F4C443; --gold-soft:#4A3B12; --bubble:#202B45; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.hero svg{width:120px;flex:none}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(48px,9vw,84px);line-height:.95;letter-spacing:2px;margin:0;color:var(--red)}
+.hero p{margin:6px 0 0;max-width:60ch;color:var(--ink-soft);font-weight:600}
+.hero .txt{min-width:0;flex:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 8px}
+.chip{font:700 13px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.chip:hover,.chip:focus-visible{background:var(--gold-soft);outline:none}
+#quiz{margin-left:auto;font:800 13px var(--body);border:2px solid var(--ink);background:var(--gold);color:#16203A;border-radius:6px;padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#quiz[aria-pressed="true"]{background:var(--fill-o);color:#fff}
+#quiz:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+h2.ch{font-family:var(--display);font-weight:400;font-size:40px;letter-spacing:1.5px;margin:44px 0 16px;display:flex;align-items:center;gap:12px;text-wrap:balance}
+h2.ch span{font:800 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);border:2px solid var(--line);border-radius:4px;padding:2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:28px}
+.panel{background:var(--panel);border:2.5px solid var(--ink);border-radius:4px;box-shadow:6px 6px 0 var(--ink);padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel header{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#16203A;border:2px solid var(--ink);display:grid;place-items:center;font:800 14px var(--mono)}
+.panel h3{font-family:var(--display);font-weight:400;font-size:27px;letter-spacing:1px;margin:0;line-height:1.05}
+.scene{display:block;width:100%;height:auto;background:var(--tint);border:1.5px solid var(--line);border-radius:6px}
+.scene text{font-family:var(--body);font-size:11px;font-weight:800;fill:var(--ink)}
+.scene .s{font-size:10px;font-weight:700;fill:var(--ink-soft)}
+.scene .w{fill:#fff}
+.scene .rt{fill:var(--red)} .scene .bt{fill:var(--blue)}
+.scene .m{font-family:var(--mono);font-weight:700}
+.ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+.ax{stroke:var(--ink-soft);stroke-width:1.2;fill:none}
+.o{fill:var(--fill-o)} .d{fill:var(--fill-d)} .g{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+.bx{stroke:var(--ink);stroke-width:1.8}
+.ahf{fill:var(--ink)}
+.say{display:flex;gap:10px;align-items:flex-start}
+.say svg{width:46px;height:46px;flex:none}
+.bubble{position:relative;margin:2px 0 0;background:var(--bubble);border:2px solid var(--ink);border-radius:14px;padding:7px 12px;font-weight:700;font-size:14px;min-width:0}
+.bubble::before{content:"";position:absolute;left:-10px;top:12px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-6px;top:14px;border:6px solid transparent;border-right-color:var(--bubble);border-left:0}
+.facts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.facts li{transition:filter .2s}
+.facts b{color:var(--red)}
+body.quiz .facts li:not(.shown){filter:blur(5px);cursor:pointer;user-select:none}
+.formulas{display:flex;flex-direction:column;gap:8px;background:var(--tint);border:1.5px solid var(--line);border-radius:6px;padding:12px 14px}
+.formulas div{font:700 14.5px var(--mono);overflow-wrap:anywhere}
+.formulas small{display:block;font:600 12.5px var(--body);color:var(--ink-soft)}
+footer{margin-top:48px;color:var(--ink-soft);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:no-preference){.hero svg{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" class="ahf"/></marker>
+    <symbol id="ruby" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="34" rx="26" ry="24" fill="var(--rc,#D21F3C)" stroke="var(--ink)" stroke-width="2.5"/>
+      <ellipse cx="32" cy="37" rx="14" ry="10" fill="#000" opacity=".13"/>
+      <circle cx="23" cy="28" r="6.2" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="24.6" cy="29" r="2.9" fill="#16203A"/>
+      <circle cx="41" cy="28" r="6.2" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="42.6" cy="29" r="2.9" fill="#16203A"/>
+      <path d="M24 42 Q32 50 40 42" fill="none" stroke="#16203A" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="16" cy="38" r="3.4" fill="#fff" opacity=".3"/><circle cx="48" cy="38" r="3.4" fill="#fff" opacity=".3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header class="hero">
+  <svg viewBox="0 0 64 64" role="img" aria-label="Ruby, a cartoon red blood cell"><use href="#ruby"/></svg>
+  <div class="txt">
+    <h1>Heart City</h1>
+    <p>Ruby the red blood cell gives you a comic tour of Step 1 cardiac anatomy and physiology: chambers, coronaries, hemodynamics, electrophysiology and reflexes.</p>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Chapters">
+  <a class="chip" href="#anatomy">Anatomy</a>
+  <a class="chip" href="#hemo">Hemodynamics</a>
+  <a class="chip" href="#ep">Electrophysiology</a>
+  <a class="chip" href="#reg">Regulation</a>
+  <button id="quiz" type="button" aria-pressed="false">Quiz mode: hide facts</button>
+</nav>
+<p class="hint">In quiz mode the facts blur. Say the answer out loud, then tap a fact to check it.</p>
+
+<!-- ================= ANATOMY ================= -->
+<h2 class="ch" id="anatomy">Anatomy</h2>
+<div class="grid">
+
+<article class="panel">
+  <header><span class="num">1</span><h3>The tour route</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="Blood path through the four chambers">
+    <rect x="20" y="15" width="95" height="50" rx="8" class="d bx"/><text x="67" y="44" text-anchor="middle" class="w">RA</text>
+    <rect x="127" y="15" width="66" height="50" rx="8" class="g"/><text x="160" y="44" text-anchor="middle">Lungs</text>
+    <rect x="205" y="15" width="95" height="50" rx="8" class="o bx"/><text x="252" y="44" text-anchor="middle" class="w">LA</text>
+    <rect x="20" y="112" width="95" height="50" rx="8" class="d bx"/><text x="67" y="141" text-anchor="middle" class="w">RV</text>
+    <rect x="205" y="112" width="95" height="50" rx="8" class="o bx"/><text x="252" y="141" text-anchor="middle" class="w">LV</text>
+    <rect x="127" y="120" width="66" height="34" rx="17" fill="none" stroke="var(--red)" stroke-width="2"/><text x="160" y="141" text-anchor="middle" class="rt">Aorta</text>
+    <line x1="67" y1="67" x2="67" y2="106" class="ln" marker-end="url(#ah)"/><text x="74" y="91" class="s">Tricuspid</text>
+    <path d="M115 125 Q150 110 155 71" class="ln" marker-end="url(#ah)"/><text x="165" y="95" class="s">Pulmonic</text>
+    <line x1="193" y1="40" x2="201" y2="40" class="ln" marker-end="url(#ah)"/>
+    <line x1="252" y1="67" x2="252" y2="106" class="ln" marker-end="url(#ah)"/><text x="259" y="91" class="s">Mitral</text>
+    <line x1="205" y1="137" x2="197" y2="137" class="ln" marker-end="url(#ah)"/>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" style="--rc:var(--fill-d)" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">I start in the RA, blue and tired. One lap through the lungs and I'm red again.</p></div>
+  <ul class="facts">
+    <li>RA → <b>tricuspid</b> → RV → <b>pulmonic</b> → pulmonary artery → lungs → pulmonary veins → LA → <b>mitral</b> → LV → <b>aortic</b> → aorta</li>
+    <li>Pulmonary <b>artery</b> carries deoxygenated blood; pulmonary <b>veins</b> carry oxygenated blood (artery = away from the heart)</li>
+    <li>Mitral is the only valve with <b>2 cusps</b>; the other three have 3</li>
+    <li>Papillary muscles + chordae tendineae keep AV valves shut in systole. The RV's <b>moderator band</b> carries the right bundle branch</li>
+    <li>Cardiac veins drain via the <b>coronary sinus</b> into the RA</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">2</span><h3>Layers of the wall</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="Heart wall layers from pericardium to cavity">
+    <rect x="10" y="10" width="200" height="18" fill="var(--panel)" stroke="var(--line)"/><text x="218" y="23">Pericardium</text>
+    <rect x="10" y="28" width="200" height="14" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/><text x="218" y="39" class="s">Pericardial space</text>
+    <rect x="10" y="42" width="200" height="16" fill="var(--gold-soft)" stroke="var(--line)"/><text x="218" y="54">Epicardium</text>
+    <circle cx="40" cy="50" r="6" class="o bx"/>
+    <rect x="10" y="58" width="200" height="50" fill="var(--muscle)" stroke="var(--line)"/><text x="218" y="87">Myocardium</text>
+    <rect x="10" y="108" width="200" height="20" fill="var(--gold)" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="218" y="122" class="rt">Subendocardium</text>
+    <rect x="10" y="128" width="200" height="12" fill="var(--panel)" stroke="var(--line)"/><text x="218" y="138" class="s">Endocardium</text>
+    <rect x="10" y="140" width="200" height="28" fill="var(--fill-o)" opacity=".28"/><text x="218" y="158" class="s">LV cavity</text>
+    <line x1="40" y1="57" x2="40" y2="104" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+    <text x="50" y="88" class="s">blood runs inward</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">The subendocardium is the last stop on my route. When supply runs short, it gets hurt first.</p></div>
+  <ul class="facts">
+    <li>Pericardium = <b>fibrous</b> (outer) + <b>serous</b> (parietal and visceral layers), with the pericardial space between the serous layers</li>
+    <li>Visceral pericardium = <b>epicardium</b>; the coronary arteries run here</li>
+    <li><b>Subendocardium</b> is ischemic first: farthest from epicardial vessels and squeezed in systole → <b>ST depression</b>. Transmural infarct → <b>ST elevation</b></li>
+    <li>Pericardium is innervated by the <b>phrenic nerve</b> → pericarditis pain refers to the shoulder</li>
+    <li>Tamponade: <b>Beck triad</b> (hypotension, JVD, muffled heart sounds) + pulsus paradoxus</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">3</span><h3>Who sits where</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Axial view of the chambers from anterior to posterior">
+    <text x="10" y="16" class="s">Anterior</text><text x="10" y="176" class="s">Posterior</text>
+    <rect x="125" y="4" width="70" height="10" rx="3" class="g"/><text x="201" y="13" class="s">Sternum</text>
+    <ellipse cx="155" cy="128" rx="46" ry="18" class="o bx"/><text x="155" y="140" text-anchor="middle" class="w">LA</text>
+    <ellipse cx="82" cy="88" rx="36" ry="26" class="d bx"/><text x="82" y="92" text-anchor="middle" class="w">RA</text>
+    <ellipse cx="220" cy="88" rx="48" ry="30" class="o bx"/><text x="228" y="92" text-anchor="middle" class="w">LV</text>
+    <ellipse cx="150" cy="42" rx="58" ry="20" class="d bx"/><text x="150" y="46" text-anchor="middle" class="w">RV</text>
+    <circle cx="160" cy="160" r="10" class="g"/><text x="146" y="164" text-anchor="end" class="s">Esophagus</text>
+    <circle cx="190" cy="160" r="10" class="o bx"/><text x="205" y="164" class="s">Desc. aorta</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Knife at the left sternal border? The RV gets hit first. It's the front door.</p></div>
+  <ul class="facts">
+    <li><b>RV</b> = most anterior chamber (most of the front surface)</li>
+    <li><b>LA</b> = most posterior. A big LA (mitral stenosis) can press the <b>esophagus</b> (dysphagia) or <b>left recurrent laryngeal nerve</b> (hoarseness, Ortner syndrome)</li>
+    <li>Right border = RA; left border = mostly LV; <b>apex</b> = LV at the left 5th intercostal space, midclavicular line</li>
+    <li>LA sits right in front of the esophagus, so <b>TEE</b> sees the LA and LA appendage well</li>
+    <li>AF clots form most often in the <b>left atrial appendage</b></li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">4</span><h3>Coronary highways</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="Coronary artery tree">
+    <path d="M168 24 L210 40" stroke="var(--red)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M210 40 Q222 95 226 150" stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M210 40 Q290 50 290 130" stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M152 24 Q95 30 70 100 L64 120" stroke="var(--red)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M125 28 L112 8" stroke="var(--red)" stroke-width="1.8" fill="none"/>
+    <path d="M73 92 Q50 92 30 104" stroke="var(--red)" stroke-width="1.8" fill="none"/>
+    <path d="M64 120 Q90 160 150 166" stroke="var(--red)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="160" cy="20" r="9" class="o bx"/>
+    <text x="146" y="12" text-anchor="end" class="s">Aortic root</text>
+    <text x="214" y="33">LCA</text>
+    <text x="232" y="152">LAD</text>
+    <text x="296" y="104">LCX</text>
+    <text x="78" y="50" text-anchor="end">RCA</text>
+    <text x="106" y="12" text-anchor="end" class="s">SA nodal</text>
+    <text x="8" y="80" class="s">R. marginal</text>
+    <text x="156" y="170">PDA</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Most people are right-dominant: the PDA comes off the RCA.</p></div>
+  <ul class="facts">
+    <li>Dominance = who gives the <b>PDA</b>: right 85%, left 8%, codominant 7%</li>
+    <li><b>LAD</b>: anterior 2/3 of septum, anterior LV wall, apex, anterolateral papillary muscle (shared with LCX)</li>
+    <li><b>LCX</b>: lateral LV wall, anterolateral papillary muscle</li>
+    <li><b>RCA</b>: SA node (most people), AV node (right-dominant), RV via acute marginal; <b>PDA</b> → posterior 1/3 of septum, posterior walls, posteromedial papillary muscle</li>
+    <li>Most often occluded: <b>LAD &gt; RCA &gt; LCX</b></li>
+    <li><b>Posteromedial papillary muscle</b> has one supply (PDA) → most likely to rupture after an RCA infarct</li>
+    <li>LV coronary flow peaks in <b>early diastole</b></li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">5</span><h3>The wiring</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Conduction system">
+    <path d="M60 35 Q100 60 148 78" class="ln" stroke-dasharray="4 3"/>
+    <line x1="155" y1="87" x2="155" y2="108" stroke="var(--ink)" stroke-width="2.6"/>
+    <path d="M155 108 Q200 120 250 158" stroke="var(--ink)" stroke-width="2.2" fill="none"/>
+    <path d="M155 108 Q110 120 62 158" stroke="var(--ink)" stroke-width="2.2" fill="none"/>
+    <path d="M250 158 L240 170 M250 158 L252 172 M250 158 L264 166 M62 158 L50 166 M62 158 L62 172 M62 158 L74 170" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+    <circle cx="55" cy="28" r="8" fill="var(--gold)" class="bx"/>
+    <circle cx="155" cy="80" r="7" fill="var(--gold)" class="bx"/>
+    <text x="68" y="24">SA node</text><text x="68" y="37" class="s m">60–100/min</text>
+    <text x="168" y="76">AV node</text><text x="168" y="89" class="s m">40–60 · delay</text>
+    <text x="161" y="102" class="s">His</text>
+    <text x="222" y="120" class="s">Left bundle</text>
+    <text x="92" y="120" text-anchor="end" class="s">Right bundle</text>
+    <text x="160" y="176" text-anchor="middle" class="s">Purkinje · 20–40/min</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">The AV node is the slow toll booth. That pause lets the ventricles fill before they squeeze.</p></div>
+  <ul class="facts">
+    <li>SA node → atria → <b>AV node</b> → bundle of His → right and left bundle branches → Purkinje fibers</li>
+    <li>Speed: <b>Purkinje &gt; atria &gt; ventricles &gt; AV node</b> ("Park At Venture Avenue")</li>
+    <li>Pacemaker rates: SA 60–100 &gt; AV 40–60 &gt; His/Purkinje/ventricles 20–40. The fastest one runs the show</li>
+    <li>AV node delay ≈ <b>100 ms</b> → part of the PR interval</li>
+    <li>SA node: RA near the SVC opening. AV node: interatrial septum near the coronary sinus opening</li>
+  </ul>
+</article>
+</div>
+
+<!-- ================= HEMODYNAMICS ================= -->
+<h2 class="ch" id="hemo">Hemodynamics</h2>
+<div class="grid">
+
+<article class="panel">
+  <header><span class="num">6</span><h3>The equations</h3></header>
+  <div class="formulas" role="group" aria-label="Key cardiac equations">
+    <div>CO = SV × HR</div>
+    <div>CO = O₂ consumption ÷ (arterial O₂ − venous O₂)<small>Fick principle</small></div>
+    <div>MAP = CO × TPR</div>
+    <div>MAP ≈ DBP + ⅓ (SBP − DBP)</div>
+    <div>Pulse pressure = SBP − DBP<small>Rises with ↑ SV or stiff arteries</small></div>
+    <div>SV = EDV − ESV · EF = SV ÷ EDV<small>Normal EF ≥ 55%</small></div>
+  </div>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">MAP isn't the halfway point. Diastole lasts longer, so MAP sits closer to diastolic.</p></div>
+  <ul class="facts">
+    <li>Exercise: CO rises from ↑ HR and ↑ SV early, later mostly ↑ HR</li>
+    <li>HR above ~160 shortens diastole → less filling → <b>CO falls</b> (and less coronary flow)</li>
+    <li>EF is the go-to index of contractility: ↓ in systolic HF, <b>normal in HFpEF</b></li>
+    <li>Wide pulse pressure: AR, hyperthyroidism, stiff aorta. Narrow: AS, tamponade, hypovolemia</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">7</span><h3>Frank-Starling</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Frank-Starling curves">
+    <path d="M40 20 L40 150 L304 150" class="ax"/>
+    <text x="44" y="14" class="s">Stroke volume / CO</text><text x="172" y="170" text-anchor="middle" class="s">Preload (EDV) →</text>
+    <path d="M40 150 C100 40 170 32 300 28" stroke="var(--red)" stroke-width="2.4" fill="none"/>
+    <path d="M40 150 C110 70 180 62 300 58" stroke="var(--ink)" stroke-width="2.4" fill="none"/>
+    <path d="M40 150 C120 105 190 98 300 96" stroke="var(--blue)" stroke-width="2.4" fill="none"/>
+    <text x="298" y="22" text-anchor="end" class="rt">↑ Contractility</text>
+    <text x="298" y="52" text-anchor="end">Normal</text>
+    <text x="298" y="90" text-anchor="end" class="bt">Heart failure</text>
+    <circle cx="104" cy="96" r="4" fill="var(--gold)" class="bx"/><circle cx="151" cy="76" r="4" fill="var(--gold)" class="bx"/>
+    <text x="152" y="96" class="s">↑ preload</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Stretch the muscle more and it squeezes harder, up to a point.</p></div>
+  <ul class="facts">
+    <li><b>Preload</b> ≈ EDV. ↑ volume, venoconstriction. ↓ venodilators (nitrates), diuretics, hemorrhage</li>
+    <li><b>Afterload</b> ≈ MAP. ↑ hypertension, vasoconstriction, AS. ↓ hydralazine, ACE inhibitors/ARBs</li>
+    <li><b>Laplace</b>: wall tension = (P × r) ÷ (2 × wall thickness) → pressure overload causes concentric LVH</li>
+    <li>↑ <b>Contractility</b>: catecholamines (β1), ↑ intracellular Ca²⁺, digoxin, ↓ extracellular Na⁺</li>
+    <li>↓ Contractility: β-blockers, non-DHP CCBs, systolic HF, acidosis, hypoxia/hypercapnia</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">8</span><h3>Pipes and traffic</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Pressure and cross-sectional area along the vascular tree">
+    <line x1="30" y1="145" x2="312" y2="145" class="ax"/>
+    <rect x="39" y="139" width="26" height="6" fill="var(--blue)" opacity=".3"/>
+    <rect x="87" y="131" width="26" height="14" fill="var(--blue)" opacity=".3"/>
+    <rect x="135" y="115" width="26" height="30" fill="var(--blue)" opacity=".3"/>
+    <rect x="183" y="25" width="26" height="120" fill="var(--blue)" opacity=".3"/>
+    <rect x="231" y="105" width="26" height="40" fill="var(--blue)" opacity=".3"/>
+    <rect x="279" y="137" width="26" height="8" fill="var(--blue)" opacity=".3"/>
+    <polyline points="52,26 100,32 148,101 196,120 244,135 292,141" stroke="var(--red)" stroke-width="2.4" fill="none"/>
+    <circle cx="52" cy="26" r="3" fill="var(--red)"/><circle cx="100" cy="32" r="3" fill="var(--red)"/><circle cx="148" cy="101" r="3" fill="var(--red)"/><circle cx="196" cy="120" r="3" fill="var(--red)"/><circle cx="244" cy="135" r="3" fill="var(--red)"/><circle cx="292" cy="141" r="3" fill="var(--red)"/>
+    <text x="118" y="80" text-anchor="end" class="s">biggest drop</text>
+    <line x1="160" y1="10" x2="176" y2="10" stroke="var(--red)" stroke-width="2.4"/><text x="180" y="14" class="s">Pressure</text>
+    <rect x="230" y="5" width="10" height="10" fill="var(--blue)" opacity=".3"/><text x="244" y="14" class="s">Total area</text>
+    <text x="52" y="160" text-anchor="middle" class="s">Aorta</text>
+    <text x="100" y="172" text-anchor="middle" class="s">Arteries</text>
+    <text x="148" y="160" text-anchor="middle" class="s">Arterioles</text>
+    <text x="196" y="172" text-anchor="middle" class="s">Capillaries</text>
+    <text x="244" y="160" text-anchor="middle" class="s">Veins</text>
+    <text x="292" y="172" text-anchor="middle" class="s">Venae cavae</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">In the capillaries the road gets super wide, so I slow way down to drop off O₂.</p></div>
+  <ul class="facts">
+    <li>Resistance = 8ηL ÷ πr⁴. <b>Halve the radius → resistance ×16</b></li>
+    <li><b>Arterioles</b> = biggest pressure drop = main site of TPR</li>
+    <li><b>Capillaries</b> = largest total cross-sectional area = slowest flow (time for exchange)</li>
+    <li><b>Veins</b> = capacitance vessels, hold most of the blood volume</li>
+    <li>Series: R = R1 + R2. Parallel: 1/R = 1/R1 + 1/R2 (organs are in parallel)</li>
+    <li>Viscosity ↑ polycythemia, multiple myeloma (hyperproteinemia), hereditary spherocytosis; ↓ anemia</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">9</span><h3>Lub, dub and the neck</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="Jugular venous pulse waveform with S1 and S2">
+    <line x1="92" y1="20" x2="92" y2="150" stroke="var(--ink-soft)" stroke-dasharray="3 3"/>
+    <line x1="200" y1="20" x2="200" y2="150" stroke="var(--ink-soft)" stroke-dasharray="3 3"/>
+    <path d="M14 98 C35 98 45 55 60 55 C72 55 74 80 82 80 C86 80 88 70 92 70 C100 70 112 115 130 115 C150 115 170 65 190 65 C206 65 215 112 235 112 C255 112 270 96 306 96" stroke="var(--blue)" stroke-width="2.6" fill="none"/>
+    <text x="60" y="47" text-anchor="middle" class="bt">a</text>
+    <text x="92" y="62" text-anchor="middle" class="bt">c</text>
+    <text x="130" y="132" text-anchor="middle" class="bt">x</text>
+    <text x="190" y="57" text-anchor="middle" class="bt">v</text>
+    <text x="235" y="129" text-anchor="middle" class="bt">y</text>
+    <text x="92" y="166" text-anchor="middle">S1</text><text x="200" y="166" text-anchor="middle">S2</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Lub = AV valves close (S1). Dub = semilunar valves close (S2).</p></div>
+  <ul class="facts">
+    <li>Cycle: isovolumetric contraction (<b>highest O₂ use</b>) → ejection → isovolumetric relaxation → rapid filling → slow filling + atrial kick</li>
+    <li><b>S3</b>: early diastole, rapid filling into a volume-overloaded LV (HF, MR). Normal in kids and pregnancy</li>
+    <li><b>S4</b>: late diastole, atrial kick into a stiff LV (LVH). Never in AF</li>
+    <li>JVP: <b>a</b> atrial contraction (gone in AF; cannon a in AV dissociation) · <b>c</b> RV contraction · <b>x</b> atrial relaxation (lost in TR) · <b>v</b> RA filling (big in TR) · <b>y</b> RA emptying (steep in constriction, absent in tamponade)</li>
+    <li>S2 split: physiologic (inspiration) · <b>wide</b> (pulmonic stenosis, RBBB) · <b>fixed</b> (ASD) · <b>paradoxical</b> (AS, LBBB)</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">10</span><h3>The PV loop</h3></header>
+  <svg class="scene" viewBox="0 0 320 186" role="img" aria-label="Pressure-volume loop">
+    <path d="M40 20 L40 155 L304 155" class="ax"/>
+    <text x="44" y="14" class="s">Pressure ↑</text><text x="250" y="172" class="s">Volume →</text>
+    <path d="M82 150 Q170 157 229 145.5 L229 79 Q155 12.5 82 60 Z" fill="var(--fill-o)" fill-opacity=".14" stroke="var(--red)" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="168" y1="38" x2="146" y2="38" stroke="var(--red)" stroke-width="1.6" marker-end="url(#ah)"/>
+    <line x1="140" y1="160" x2="164" y2="160" stroke="var(--red)" stroke-width="1.6" marker-end="url(#ah)"/>
+    <text x="235" y="150" class="s">MV closes (EDV)</text>
+    <text x="235" y="83" class="s">AV opens</text>
+    <text x="88" y="76" class="s">AV closes (ESV)</text>
+    <text x="88" y="140" class="s">MV opens</text>
+    <line x1="82" y1="168" x2="229" y2="168" class="ln"/><line x1="82" y1="164" x2="82" y2="172" class="ln"/><line x1="229" y1="164" x2="229" y2="172" class="ln"/>
+    <text x="155" y="182" text-anchor="middle">Stroke volume</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">You know this one. Counterclockwise, and the width is my stroke volume.</p></div>
+  <ul class="facts">
+    <li>Bottom = filling · right = isovolumetric contraction · top = ejection · left = isovolumetric relaxation</li>
+    <li><b>Preload</b> moves the EDV corner. <b>Afterload</b> and <b>contractility</b> move the ESV corner</li>
+    <li>↑ Afterload: taller, narrower, SV ↓. ↑ Contractility: steeper ESPVR, ESV ↓, SV ↑</li>
+    <li><b>AR</b>: no isovolumetric relaxation · <b>MR</b>: no isovolumetric contraction · <b>AS</b>: very tall · <b>MS</b>: small, shifted left</li>
+  </ul>
+</article>
+</div>
+
+<!-- ================= ELECTROPHYSIOLOGY ================= -->
+<h2 class="ch" id="ep">Electrophysiology</h2>
+<div class="grid">
+
+<article class="panel">
+  <header><span class="num">11</span><h3>Muscle cell action potential</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="Ventricular myocyte action potential">
+    <line x1="10" y1="60" x2="310" y2="60" stroke="var(--ink-soft)" stroke-dasharray="3 3"/><text x="284" y="55" class="s m">0 mV</text>
+    <path d="M10 150 L42 150 L48 40 L58 56 C80 54 150 60 172 70 C195 90 205 148 230 150 L310 150" stroke="var(--red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+    <text x="270" y="144" class="s m">−90 mV</text>
+    <g><circle cx="30" cy="92" r="8" fill="var(--panel)" class="bx"/><text x="30" y="96" text-anchor="middle">0</text></g>
+    <g><circle cx="70" cy="38" r="8" fill="var(--panel)" class="bx"/><text x="70" y="42" text-anchor="middle">1</text></g>
+    <g><circle cx="115" cy="40" r="8" fill="var(--panel)" class="bx"/><text x="115" y="44" text-anchor="middle">2</text></g>
+    <g><circle cx="222" cy="105" r="8" fill="var(--panel)" class="bx"/><text x="222" y="109" text-anchor="middle">3</text></g>
+    <g><circle cx="270" cy="168" r="0"/></g>
+    <g><circle cx="20" cy="134" r="8" fill="var(--panel)" class="bx"/><text x="20" y="138" text-anchor="middle">4</text></g>
+    <text x="30" y="118" text-anchor="middle" class="s">Na⁺ in</text>
+    <text x="118" y="82" text-anchor="middle" class="s">Ca²⁺ in, K⁺ out</text>
+    <text x="234" y="100" class="s">K⁺ out</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">That long plateau means heart muscle can't tetanize like skeletal muscle.</p></div>
+  <ul class="facts">
+    <li><b>Phase 0</b>: fast voltage-gated Na⁺ in (class I drugs block this)</li>
+    <li><b>Phase 1</b>: Na⁺ channels inactivate, brief K⁺ out (the notch)</li>
+    <li><b>Phase 2</b>: plateau. L-type Ca²⁺ in balances K⁺ out; that Ca²⁺ triggers SR release</li>
+    <li><b>Phase 3</b>: Ca²⁺ channels close, delayed-rectifier K⁺ out (class III drugs block this → long QT)</li>
+    <li><b>Phase 4</b>: rest ≈ −90 mV from high K⁺ permeability. Hyperkalemia makes it less negative</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">12</span><h3>Pacemaker action potential</h3></header>
+  <svg class="scene" viewBox="0 0 320 176" role="img" aria-label="SA node pacemaker action potential">
+    <line x1="10" y1="110" x2="310" y2="110" stroke="var(--ink-soft)" stroke-dasharray="3 3"/>
+    <text x="10" y="102" class="s m">threshold −40 mV</text>
+    <path d="M10 132 C40 128 70 118 92 110 C104 90 110 66 122 60 C140 62 155 100 175 132 C205 128 235 118 255 110 C267 90 273 66 285 60 C295 64 305 85 312 100" stroke="var(--red)" stroke-width="2.6" fill="none"/>
+    <g><circle cx="60" cy="142" r="8" fill="var(--panel)" class="bx"/><text x="60" y="146" text-anchor="middle">4</text></g>
+    <g><circle cx="98" cy="66" r="8" fill="var(--panel)" class="bx"/><text x="98" y="70" text-anchor="middle">0</text></g>
+    <g><circle cx="168" cy="78" r="8" fill="var(--panel)" class="bx"/><text x="168" y="82" text-anchor="middle">3</text></g>
+    <text x="14" y="168" class="s">Iƒ "funny" Na⁺ in</text>
+    <text x="86" y="92" text-anchor="end" class="s">Ca²⁺ in</text>
+    <text x="180" y="96" class="s">K⁺ out</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">SA and AV node cells never sit still. They drift up to threshold on their own.</p></div>
+  <ul class="facts">
+    <li><b>Phase 4</b>: funny current (Iƒ, HCN channels, Na⁺ in). Its <b>slope sets the heart rate</b></li>
+    <li><b>Phase 0</b>: slow L-type <b>Ca²⁺</b> upstroke → slow AV node conduction</li>
+    <li>Phase 3: K⁺ out. <b>No phases 1 or 2</b></li>
+    <li>ACh (vagus) and adenosine flatten phase 4 → slower. Catecholamines steepen it → faster</li>
+    <li><b>Ivabradine</b> blocks Iƒ. β-blockers and non-DHP CCBs slow the AV node</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">13</span><h3>Reading the ECG</h3></header>
+  <svg class="scene" viewBox="0 0 320 184" role="img" aria-label="ECG complex with intervals">
+    <path d="M10 110 L36 110 Q48 92 62 110 L86 110 L92 118 L102 28 L112 126 L119 110 L156 110 Q178 80 202 110 L220 110 Q228 100 236 110 L310 110" stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+    <text x="49" y="88" text-anchor="middle">P</text><text x="102" y="22" text-anchor="middle">R</text>
+    <text x="86" y="132" text-anchor="middle">Q</text><text x="116" y="140" text-anchor="middle">S</text>
+    <text x="179" y="76" text-anchor="middle">T</text><text x="228" y="96" text-anchor="middle">U</text>
+    <text x="137" y="104" text-anchor="middle" class="s">ST</text>
+    <path d="M36 142 L36 150 L90 150 L90 142" class="ln" stroke="var(--blue)"/><text x="63" y="163" text-anchor="middle" class="bt">PR</text>
+    <path d="M92 142 L92 150 L119 150 L119 142" class="ln" stroke="var(--red)"/><text x="106" y="163" text-anchor="middle" class="rt">QRS</text>
+    <path d="M92 166 L92 172 L202 172 L202 166" class="ln"/><text x="208" y="176">QT</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Atrial repolarization hides inside the QRS. Don't go looking for it.</p></div>
+  <ul class="facts">
+    <li><b>P</b> = atrial depolarization · <b>QRS</b> = ventricular depolarization · <b>T</b> = ventricular repolarization</li>
+    <li><b>PR 120–200 ms</b> (AV conduction). Over 200 ms = 1st-degree AV block</li>
+    <li><b>QRS &lt; 120 ms</b>. Wide = bundle branch block or ventricular origin</li>
+    <li>Long <b>QT</b> → torsades de pointes</li>
+    <li><b>U wave</b>: hypokalemia, bradycardia. <b>Peaked T</b>: hyperkalemia</li>
+    <li>At 25 mm/s: small box = <b>40 ms</b>, big box = <b>200 ms</b></li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">14</span><h3>Calcium starts the squeeze</h3></header>
+  <svg class="scene" viewBox="0 0 320 184" role="img" aria-label="Excitation-contraction coupling">
+    <rect x="10" y="22" width="300" height="10" fill="var(--muscle)"/>
+    <text x="12" y="15" class="s">Sarcolemma</text>
+    <rect x="60" y="20" width="14" height="14" rx="2" fill="var(--panel)" class="bx"/><text x="82" y="15" class="s">L-type Ca²⁺</text>
+    <rect x="186" y="20" width="14" height="14" rx="2" fill="var(--gold)" class="bx"/><text x="150" y="15" class="s">Na⁺/K⁺ pump</text>
+    <rect x="230" y="20" width="14" height="14" rx="2" fill="var(--gold)" class="bx"/><text x="226" y="15" class="s">NCX</text>
+    <text x="176" y="50" class="rt" style="font-size:10px">digoxin</text>
+    <line x1="237" y1="62" x2="237" y2="37" class="ln" marker-end="url(#ah)"/><text x="243" y="56" class="s">Ca²⁺ out</text>
+    <rect x="30" y="80" width="180" height="36" rx="18" fill="var(--panel)" class="bx"/><text x="120" y="102" text-anchor="middle">SR (Ca²⁺ store)</text>
+    <rect x="36" y="72" width="16" height="14" rx="2" fill="var(--gold)" class="bx"/><text x="10" y="66" class="s">RyR2</text>
+    <rect x="188" y="110" width="16" height="14" rx="2" fill="var(--gold)" class="bx"/><text x="212" y="122" class="s">SERCA</text>
+    <line x1="67" y1="36" x2="50" y2="68" class="ln" marker-end="url(#ah)"/><text x="66" y="56" class="s">trigger Ca²⁺</text>
+    <line x1="44" y1="118" x2="44" y2="144" class="ln" marker-end="url(#ah)"/><text x="50" y="136" class="s">Ca²⁺ flood</text>
+    <line x1="196" y1="146" x2="196" y2="128" class="ln" marker-end="url(#ah)"/>
+    <line x1="30" y1="152" x2="290" y2="152" stroke="var(--ink-soft)" stroke-width="2"/>
+    <line x1="60" y1="160" x2="260" y2="160" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+    <text x="160" y="178" text-anchor="middle" class="s">Troponin C → actin–myosin cross-bridges</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Calcium switches the squeeze on. Pumping it away lets the muscle relax.</p></div>
+  <ul class="facts">
+    <li>AP opens L-type Ca²⁺ channels → <b>Ca²⁺-induced Ca²⁺ release</b> from SR via RyR2</li>
+    <li>Ca²⁺ binds <b>troponin C</b> → tropomyosin shifts → actin-myosin cross-bridges</li>
+    <li>Relaxation: <b>SERCA</b> pumps Ca²⁺ into SR; <b>NCX</b> pushes Ca²⁺ out</li>
+    <li><b>Phospholamban</b> inhibits SERCA. β1 → PKA phosphorylates it → faster relaxation (lusitropy)</li>
+    <li><b>Digoxin</b> blocks Na⁺/K⁺-ATPase → ↑ Na⁺ in → NCX slows → ↑ Ca²⁺ → stronger squeeze</li>
+    <li>Intercalated discs: <b>gap junctions</b> (electrical) + <b>desmosomes</b> (mechanical)</li>
+  </ul>
+</article>
+</div>
+
+<!-- ================= REGULATION ================= -->
+<h2 class="ch" id="reg">Regulation</h2>
+<div class="grid">
+
+<article class="panel">
+  <header><span class="num">15</span><h3>The pressure sensors</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Baroreceptor reflex pathways">
+    <rect x="110" y="10" width="100" height="34" rx="8" fill="var(--panel)" class="bx"/><text x="160" y="31" text-anchor="middle">NTS (medulla)</text>
+    <rect x="10" y="120" width="90" height="34" rx="8" class="o bx"/><text x="55" y="141" text-anchor="middle" class="w">Carotid sinus</text>
+    <rect x="220" y="120" width="90" height="34" rx="8" class="o bx"/><text x="265" y="141" text-anchor="middle" class="w">Aortic arch</text>
+    <rect x="110" y="138" width="100" height="30" rx="8" fill="var(--red)" class="bx" style="fill:var(--fill-o);opacity:.85"/><text x="160" y="157" text-anchor="middle" class="w">Heart, vessels</text>
+    <path d="M55 120 Q60 70 118 47" class="ln" marker-end="url(#ah)"/>
+    <path d="M265 120 Q260 70 202 47" class="ln" marker-end="url(#ah)"/>
+    <line x1="160" y1="44" x2="160" y2="134" stroke="var(--blue)" stroke-width="2" marker-end="url(#ah)"/>
+    <text x="58" y="78" text-anchor="end">CN IX</text><text x="58" y="90" text-anchor="end" class="s">↑ and ↓</text>
+    <text x="262" y="78">CN X</text><text x="262" y="90" class="s">↑ only</text>
+    <text x="166" y="95" class="bt" style="font-size:10px">output</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">BP drops, stretch drops, and the brainstem hits the gas: sympathetic on.</p></div>
+  <ul class="facts">
+    <li><b>Carotid sinus</b> → CN IX → NTS; senses ↑ and ↓ BP. <b>Aortic arch</b> → CN X → NTS; senses ↑ BP only</li>
+    <li>Hypotension → ↓ stretch → ↓ firing → ↑ sympathetic, ↓ vagal → ↑ HR, contractility, vasoconstriction</li>
+    <li><b>Carotid massage</b> → ↑ firing → ↑ AV node refractory period → ↓ HR (can break SVT)</li>
+    <li><b>Cushing reaction</b>: ↑ ICP → hypertension, bradycardia, irregular breathing</li>
+    <li>Peripheral chemoreceptors (carotid/aortic bodies): ↓ PO₂ &lt; 60, ↑ PCO₂, ↓ pH. Central: pH/PCO₂ only, <b>not PO₂</b></li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">16</span><h3>Pressure map</h3></header>
+  <svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Normal intracardiac pressures in mmHg">
+    <rect x="20" y="15" width="95" height="50" rx="8" class="d bx"/><text x="67" y="35" text-anchor="middle" class="w">RA</text><text x="67" y="52" text-anchor="middle" class="w m">&lt; 5</text>
+    <rect x="205" y="15" width="95" height="50" rx="8" class="o bx"/><text x="252" y="35" text-anchor="middle" class="w">LA</text><text x="252" y="52" text-anchor="middle" class="w m">&lt; 12</text>
+    <rect x="20" y="112" width="95" height="50" rx="8" class="d bx"/><text x="67" y="132" text-anchor="middle" class="w">RV</text><text x="67" y="149" text-anchor="middle" class="w m">25/5</text>
+    <rect x="205" y="112" width="95" height="50" rx="8" class="o bx"/><text x="252" y="132" text-anchor="middle" class="w">LV</text><text x="252" y="149" text-anchor="middle" class="w m">130/10</text>
+    <rect x="124" y="12" width="72" height="26" rx="13" class="d bx"/><text x="160" y="29" text-anchor="middle" class="w m" style="font-size:10px">PA 25/10</text>
+    <rect x="124" y="44" width="72" height="26" rx="13" fill="var(--panel)" stroke="var(--red)" stroke-width="1.8"/><text x="160" y="61" text-anchor="middle" class="rt m" style="font-size:10px">PCWP &lt;12</text>
+    <rect x="124" y="117" width="72" height="40" rx="12" class="o bx"/><text x="160" y="134" text-anchor="middle" class="w">Aorta</text><text x="160" y="149" text-anchor="middle" class="w m" style="font-size:10px">130/90</text>
+    <text x="160" y="176" text-anchor="middle" class="s">all values in mmHg</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">The left side runs high pressure, the right side low. PCWP is my peek into the LA.</p></div>
+  <ul class="facts">
+    <li><b>PCWP</b> (Swan-Ganz wedge) ≈ LA pressure ≈ LVEDP normally</li>
+    <li><b>Mitral stenosis</b>: PCWP &gt; LVEDP (gradient across the mitral valve)</li>
+    <li>Pulmonary hypertension: mean PA pressure <b>&gt; 20 mmHg</b> at rest</li>
+    <li>Cardiogenic shock: ↑ PCWP, ↓ CO, ↑ SVR · Hypovolemic: ↓ PCWP, ↓ CO, ↑ SVR · Septic: ↓ PCWP, ↑ CO, ↓ SVR</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">17</span><h3>Local control and leaks</h3></header>
+  <svg class="scene" viewBox="0 0 320 170" role="img" aria-label="Capillary Starling forces">
+    <path d="M45 70 H160 V106 H45 A18 18 0 0 1 45 70 Z" class="o"/>
+    <path d="M160 70 H275 A18 18 0 0 1 275 106 H160 Z" class="d"/>
+    <text x="100" y="92" text-anchor="middle" class="w">Arterial end</text><text x="220" y="92" text-anchor="middle" class="w">Venous end</text>
+    <line x1="70" y1="68" x2="70" y2="44" class="ln" marker-end="url(#ah)"/><line x1="120" y1="68" x2="120" y2="44" class="ln" marker-end="url(#ah)"/>
+    <line x1="70" y1="108" x2="70" y2="132" class="ln" marker-end="url(#ah)"/><line x1="120" y1="108" x2="120" y2="132" class="ln" marker-end="url(#ah)"/>
+    <line x1="200" y1="42" x2="200" y2="66" class="ln" marker-end="url(#ah)"/><line x1="250" y1="42" x2="250" y2="66" class="ln" marker-end="url(#ah)"/>
+    <line x1="200" y1="134" x2="200" y2="110" class="ln" marker-end="url(#ah)"/><line x1="250" y1="134" x2="250" y2="110" class="ln" marker-end="url(#ah)"/>
+    <text x="95" y="30" text-anchor="middle" class="rt">Filtration: Pc wins</text>
+    <text x="225" y="30" text-anchor="middle" class="bt">Reabsorption: πc wins</text>
+    <text x="160" y="156" text-anchor="middle" class="s">Leftover fluid → lymphatics</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">Every organ has its own thermostat for blood flow.</p></div>
+  <ul class="facts">
+    <li><b>Heart</b>: local metabolites (adenosine, NO, CO₂, ↓ O₂)</li>
+    <li><b>Brain</b>: CO₂/pH. Hyperventilation ↓ CO₂ → vasoconstriction → ↓ ICP</li>
+    <li><b>Kidney</b>: myogenic + tubuloglomerular feedback</li>
+    <li><b>Lung</b>: hypoxia → <b>vasoconstriction</b> (opposite of everywhere else)</li>
+    <li>Skeletal muscle: metabolites in exercise, sympathetic at rest. Skin: sympathetic (temperature)</li>
+    <li>Starling: Jv = Kf[(Pc − Pi) − σ(πc − πi)]. Edema: ↑ Pc (HF), ↓ πc (nephrotic, cirrhosis), ↑ Kf (burns, sepsis), ↑ πi (lymphatic block)</li>
+  </ul>
+</article>
+
+<article class="panel">
+  <header><span class="num">18</span><h3>Murmurs and maneuvers</h3></header>
+  <svg class="scene" viewBox="0 0 320 186" role="img" aria-label="Murmur timing between S1 and S2">
+    <text x="90" y="11" text-anchor="middle" class="s">S1</text><text x="220" y="11" text-anchor="middle" class="s">S2</text><text x="300" y="11" text-anchor="middle" class="s">S1</text>
+    <g stroke="var(--ink)" stroke-width="2">
+      <line x1="90" y1="16" x2="90" y2="44"/><line x1="220" y1="16" x2="220" y2="44"/><line x1="300" y1="16" x2="300" y2="44"/>
+      <line x1="90" y1="56" x2="90" y2="84"/><line x1="220" y1="56" x2="220" y2="84"/><line x1="300" y1="56" x2="300" y2="84"/>
+      <line x1="90" y1="96" x2="90" y2="124"/><line x1="220" y1="96" x2="220" y2="124"/><line x1="300" y1="96" x2="300" y2="124"/>
+      <line x1="90" y1="136" x2="90" y2="164"/><line x1="220" y1="136" x2="220" y2="164"/><line x1="300" y1="136" x2="300" y2="164"/>
+    </g>
+    <text x="10" y="34">AS</text><polygon points="96,30 155,16 214,30 155,44" class="o" opacity=".8"/>
+    <text x="10" y="74">MR, VSD</text><rect x="94" y="60" width="122" height="20" class="o" opacity=".8"/>
+    <text x="10" y="114">AR</text><polygon points="224,98 290,108 290,112 224,122" class="d" opacity=".85"/>
+    <text x="10" y="154">MS</text><line x1="240" y1="136" x2="240" y2="164" stroke="var(--blue)" stroke-width="2"/>
+    <polygon points="248,144 284,144 296,138 296,162 284,156 248,156" class="d" opacity=".85"/>
+    <text x="240" y="178" text-anchor="middle" class="s">OS</text>
+  </svg>
+  <div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ruby"/></svg><p class="bubble">A murmur is me getting turbulent through a bad valve or a hole. Red = systolic, blue = diastolic.</p></div>
+  <ul class="facts">
+    <li><b>AS</b>: crescendo-decrescendo at RUSB → carotids, ejection click, soft S2</li>
+    <li><b>MR</b>: holosystolic, apex → axilla · <b>VSD</b>: holosystolic, harsh, LLSB · <b>MVP</b>: midsystolic click + late systolic murmur</li>
+    <li><b>AR</b>: early diastolic decrescendo, LSB · <b>MS</b>: opening snap + diastolic rumble at apex (shorter S2–OS gap = worse)</li>
+    <li><b>PDA</b>: continuous machine-like murmur, left infraclavicular</li>
+    <li>Inspiration ↑ right-sided murmurs · <b>Handgrip</b> (↑ afterload) ↑ MR, AR, VSD; ↓ AS, HCM</li>
+    <li><b>Valsalva/standing</b> (↓ preload): ↓ most, ↑ HCM, earlier MVP click · <b>Squat/leg raise</b> (↑ preload): ↑ most, ↓ HCM, later click</li>
+  </ul>
+</article>
+</div>
+
+<footer>Built from standard Step 1 review content. Check numbers against your own First Aid edition.</footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('quiz');
+  btn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('quiz');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'Quiz mode on: tap to reveal':'Quiz mode: hide facts';
+    document.querySelectorAll('.facts li.shown').forEach(function(li){li.classList.remove('shown')});
+  });
+  document.addEventListener('click',function(e){
+    var li=e.target.closest('.facts li');
+    if(li&&document.body.classList.contains('quiz')) li.classList.toggle('shown');
+  });
+})();
+</script>
+
+</html>
