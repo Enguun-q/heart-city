@@ -68,6 +68,26 @@ body.quiz .facts li:not(.shown){filter:blur(5px);cursor:pointer;user-select:none
 .formulas div{font:700 14.5px var(--mono);overflow-wrap:anywhere}
 .formulas small{display:block;font:600 12.5px var(--body);color:var(--ink-soft)}
 footer{margin-top:48px;color:var(--ink-soft);font-size:13px;text-align:center}
+.boss{max-width:760px}
+.arena{display:flex;align-items:center;gap:12px}
+.arena svg{width:56px;height:56px;flex:none}
+.arena .vs{font-family:var(--display);font-size:28px;color:var(--ink-soft)}
+.hpbox{flex:1;min-width:0}
+.hpbox small{display:flex;justify-content:space-between;font:800 12px var(--body);color:var(--ink-soft);margin-bottom:4px}
+.hp{height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--tint)}
+.hp i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.lives{font-size:20px;letter-spacing:2px}
+.q{font-weight:800;font-size:17px;margin:4px 0 0}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:700 15px var(--body);color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt:hover:not(:disabled),.opt:focus-visible{background:var(--gold-soft);outline:none}
+.opt:disabled{cursor:default}
+.opt.right{background:#2E9E5B;color:#fff}
+.opt.wrong{background:var(--fill-o);color:#fff}
+.why{margin:0;font-weight:700}
+.go{align-self:flex-start;font:800 14px var(--body);border:2px solid var(--ink);background:var(--gold);color:#16203A;border-radius:6px;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.end{font-family:var(--display);font-size:38px;letter-spacing:1px;margin:0;color:var(--red)}
+@media (prefers-reduced-motion:no-preference){.hit{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
 @media (prefers-reduced-motion:no-preference){.hero svg{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
 </style>
 
@@ -99,6 +119,7 @@ footer{margin-top:48px;color:var(--ink-soft);font-size:13px;text-align:center}
   <a class="chip" href="#hemo">Hemodynamics</a>
   <a class="chip" href="#ep">Electrophysiology</a>
   <a class="chip" href="#reg">Regulation</a>
+  <a class="chip" href="#boss">⚔️ Boss fight</a>
   <button id="quiz" type="button" aria-pressed="false">Quiz mode: hide facts</button>
 </nav>
 <p class="hint">In quiz mode the facts blur. Say the answer out loud, then tap a fact to check it.</p>
@@ -577,6 +598,28 @@ footer{margin-top:48px;color:var(--ink-soft);font-size:13px;text-align:center}
 </article>
 </div>
 
+<!-- ================= BOSS FIGHT ================= -->
+<h2 class="ch" id="boss">Boss fight <span>10 questions</span></h2>
+<article class="panel boss" aria-live="polite">
+  <div class="arena">
+    <svg viewBox="0 0 64 64" role="img" aria-label="Ruby"><use href="#ruby"/></svg>
+    <div class="hpbox">
+      <small><span>PLAQUE MONSTER</span><span id="hpnum">100 HP</span></small>
+      <div class="hp"><i id="hpbar" style="width:100%"></i></div>
+    </div>
+    <span class="vs">VS</span>
+    <svg viewBox="0 0 64 64" role="img" aria-label="Plaque Monster" id="monster">
+      <path d="M8 50 Q6 22 22 14 Q32 6 44 14 Q60 22 56 50 Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="24" cy="30" r="5" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="25" cy="31" r="2.4" fill="#16203A"/>
+      <circle cx="40" cy="30" r="5" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="41" cy="31" r="2.4" fill="#16203A"/>
+      <path d="M19 22 L29 26 M45 22 L35 26" stroke="#16203A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M22 42 L27 38 L32 42 L37 38 L42 42" fill="none" stroke="#16203A" stroke-width="2.3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="lives" id="lives" aria-label="Lives">❤️❤️❤️</div>
+  <div id="stage"></div>
+</article>
+
 <footer>Built from standard Step 1 review content. Check numbers against your own First Aid edition.</footer>
 </div>
 
@@ -593,6 +636,68 @@ footer{margin-top:48px;color:var(--ink-soft);font-size:13px;text-align:center}
     var li=e.target.closest('.facts li');
     if(li&&document.body.classList.contains('quiz')) li.classList.toggle('shown');
   });
+})();
+
+(function(){
+  var BANK=[
+    ['Which chamber is the most anterior?',['Right ventricle','Left atrium','Right atrium','Left ventricle'],'The RV makes up most of the front of the heart. A stab at the left sternal border hits it first.'],
+    ['Where is the biggest pressure drop in the vascular tree?',['Arterioles','Capillaries','Large arteries','Veins'],'Arterioles are the main site of total peripheral resistance.'],
+    ['Which valve has only 2 cusps?',['Mitral','Tricuspid','Aortic','Pulmonic'],'Mitral = bicuspid. The other three have 3 cusps.'],
+    ['In most people, the PDA comes off which artery?',['Right coronary artery','Left circumflex','LAD','Left main'],'About 85% of people are right-dominant.'],
+    ['After an RCA infarct, which papillary muscle is most likely to rupture?',['Posteromedial','Anterolateral','Septal','Moderator band'],'Posteromedial has a single supply (PDA). Anterolateral gets LAD + LCX.'],
+    ['Which part of the conduction system is slowest?',['AV node','Purkinje fibers','Atrial muscle','Ventricular muscle'],'Park At Venture Avenue: Purkinje > atria > ventricles > AV node.'],
+    ['What causes phase 0 of the SA node action potential?',['Ca²⁺ influx (L-type)','Fast Na⁺ influx','K⁺ efflux','Funny current (Iƒ)'],'Pacemaker cells have a slow Ca²⁺ upstroke. Iƒ is phase 4.'],
+    ['A fixed split S2 suggests…',['Atrial septal defect','Aortic stenosis','LBBB','Pulmonic stenosis'],'ASD keeps right-sided volume high in both inspiration and expiration.'],
+    ['Which murmur gets LOUDER with Valsalva?',['Hypertrophic cardiomyopathy','Aortic stenosis','Mitral regurgitation','VSD'],'↓ preload → smaller LV → worse outflow obstruction in HCM.'],
+    ['Which phase of the cardiac cycle uses the most O₂?',['Isovolumetric contraction','Rapid ejection','Isovolumetric relaxation','Rapid filling'],'Building pressure against closed valves is the most expensive step.'],
+    ['Absent y descent in the JVP points to…',['Cardiac tamponade','Constrictive pericarditis','Tricuspid regurgitation','Atrial fibrillation'],'Tamponade blocks RA emptying. Constriction gives a steep y descent.'],
+    ['Halve a vessel\'s radius. Resistance goes up…',['16×','2×','4×','8×'],'Poiseuille: R ∝ 1/r⁴, and 2⁴ = 16.'],
+    ['How do pulmonary vessels respond to hypoxia?',['Vasoconstriction','Vasodilation','No change','Capillary leak'],'Hypoxic vasoconstriction shunts blood to well-ventilated lung.'],
+    ['Digoxin raises contractility by blocking…',['Na⁺/K⁺-ATPase','L-type Ca²⁺ channels','β1 receptors','SERCA'],'More Na⁺ inside slows NCX, so more Ca²⁺ stays in the cell.'],
+    ['S4 heart sound is caused by…',['Atrial kick into a stiff LV','Rapid filling of an overloaded LV','Semilunar valve closure','AV valve closure'],'S4 = stiff ventricle (LVH). It never happens in AF.'],
+    ['Which ECG finding suggests hypokalemia?',['U waves','Peaked T waves','Short QT','Delta wave'],'Peaked T is hyperkalemia; U waves are hypokalemia.']
+  ];
+  var KEY='heartcity-best', N=10, stage=document.getElementById('stage');
+  var hpbar=document.getElementById('hpbar'), hpnum=document.getElementById('hpnum'), livesEl=document.getElementById('lives'), mon=document.getElementById('monster');
+  var qs,i,hp,lives,right;
+  function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+  function best(){try{return +localStorage.getItem(KEY)||0}catch(e){return 0}}
+  function saveBest(s){try{if(s>best())localStorage.setItem(KEY,s)}catch(e){}}
+  function draw(){hpbar.style.width=hp+'%';hpnum.textContent=hp+' HP';livesEl.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives)}
+  function start(){qs=shuffle(BANK).slice(0,N);i=0;hp=100;lives=3;right=0;draw();ask()}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function ask(){
+    var q=qs[i];stage.innerHTML='';
+    stage.appendChild(el('p','hint','Question '+(i+1)+' of '+N));
+    stage.appendChild(el('p','q',q[0]));
+    var box=el('div','opts');
+    shuffle(q[1]).forEach(function(o){
+      var b=el('button','opt',o);b.type='button';
+      b.onclick=function(){answer(b,o===q[1][0],box,q)};
+      box.appendChild(b);
+    });
+    stage.appendChild(box);
+  }
+  function answer(b,ok,box,q){
+    [].forEach.call(box.children,function(x){x.disabled=true;if(x.textContent===q[1][0])x.classList.add('right')});
+    var hit=ok?mon:livesEl;
+    if(ok){right++;hp=Math.max(0,hp-10)}else{b.classList.add('wrong');lives--}
+    hit.classList.remove('hit');void hit.getBoundingClientRect();hit.classList.add('hit');
+    draw();
+    var why=el('p','why',(ok?'💥 Hit! ':'😵 Ouch! ')+q[2]);stage.appendChild(why);
+    var last=lives===0||i===N-1;
+    var go=el('button','go',last?'See result':'Next →');go.type='button';
+    go.onclick=function(){last?finish():(i++,ask())};
+    stage.appendChild(go);go.focus();
+  }
+  function finish(){
+    var won=right>=7&&lives>0;saveBest(right);stage.innerHTML='';
+    stage.appendChild(el('p','end',won?'Boss defeated!':'The plaque wins… this time'));
+    stage.appendChild(el('p','bubble',won?'Arteries clear! You got '+right+' of '+N+'. Ruby is proud.':'You got '+right+' right. Review the panels above and come back swinging.'));
+    stage.appendChild(el('p','hint','Your best score on this device: '+best()+' / '+N));
+    var again=el('button','go','Fight again');again.type='button';again.onclick=start;stage.appendChild(again);
+  }
+  start();
 })();
 </script>
 
