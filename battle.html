@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaque Wars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --paper:#E8EDF5; --panel:#FFFFFF; --ink:#16203A; --ink-soft:#56627C; --line:#C5CFDE; --tint:#F3F6FA;
+  --red:#C81D39; --blue:#2A64C8; --gold:#F0B323; --gold-soft:#FBE7B0; --green:#2E9E5B; --ice:#8FD3FF;
+  --display:'Bangers',Impact,'Arial Black',sans-serif; --body:'Nunito',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1422; --panel:#161F33; --ink:#E6EBF5; --ink-soft:#9BA7BE; --line:#2C3853; --tint:#1C2740;
+  --red:#FF6179; --blue:#7EA8FF; --gold:#F4C443; --gold-soft:#4A3B12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1422; --panel:#161F33; --ink:#E6EBF5; --ink-soft:#9BA7BE; --line:#2C3853; --tint:#1C2740;
+  --red:#FF6179; --blue:#7EA8FF; --gold:#F4C443; --gold-soft:#4A3B12; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding:20px 16px 48px}
+.wrap{max-width:820px;margin:0 auto}
+.back{font-weight:800;color:var(--ink-soft);text-decoration:none}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,10vw,72px);letter-spacing:2px;margin:6px 0 0;color:var(--red);line-height:1}
+.sub{margin:4px 0 18px;color:var(--ink-soft);font-weight:700}
+.card{background:var(--panel);border:2.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);padding:16px}
+h2{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:1px;margin:0 0 12px}
+.hint{color:var(--ink-soft);font-size:13px;font-weight:600;margin:10px 0 0}
+button{font-family:var(--body)}
+.weps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.wep{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--tint);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;padding:14px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+.wep:hover,.wep:focus-visible{background:var(--gold-soft);outline:none}
+.wep .big{font-size:42px;line-height:1.1}
+.wep b{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:1px}
+.wep small{font-weight:700;color:var(--ink-soft)}
+
+.arena{position:relative;height:clamp(250px,52vw,340px);background:var(--tint);border:2.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:var(--line)}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:16px;z-index:3}
+.bar{flex:1;min-width:0}
+.bar small{display:flex;justify-content:space-between;font-weight:800;font-size:12px;letter-spacing:.04em}
+.hp,.en{height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--panel)}
+.en{height:8px;margin-top:3px}
+.hp i,.en i{display:block;height:100%;width:100%;transition:width .45s}
+.hp i{background:var(--green)}
+.hp.boss i{background:var(--gold)}
+.en i{background:var(--blue)}
+.status{font-size:13px;font-weight:800;min-height:18px;text-align:right;margin-top:2px}
+.fighter{position:absolute;bottom:10%;width:clamp(84px,22vw,150px);z-index:2}
+.fighter svg{display:block;width:100%;height:auto}
+.me{left:9%}
+.boss{right:8%;width:clamp(100px,27vw,180px)}
+.weapon{position:absolute;right:-28%;top:18%;font-size:clamp(30px,8vw,54px);transform:rotate(-20deg);transform-origin:20% 90%}
+.boss.enraged svg{filter:drop-shadow(0 0 10px #ff3b3b)}
+.boss.enraged .body{fill:#E2583B}
+.boss.frozen svg{filter:drop-shadow(0 0 8px var(--ice)) saturate(.4) brightness(1.15)}
+.boss .shield{opacity:0;transition:opacity .3s}
+.boss.shielded .shield{opacity:1}
+.fx{position:absolute;left:0;top:0;z-index:5;pointer-events:none;font-size:clamp(30px,7vw,48px);line-height:1}
+.num{position:absolute;z-index:6;font-family:var(--display);font-size:clamp(26px,6vw,38px);letter-spacing:1px;-webkit-text-stroke:1.5px #16203A;pointer-events:none}
+.num.dmg{color:#FFD23F}.num.crit{color:#FF4D6D;font-size:clamp(34px,8vw,50px)}.num.hurt{color:#FF4D6D}.num.heal{color:#5CE08A}.num.info{color:#fff;font-size:clamp(18px,4.5vw,26px)}
+.banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;font-family:var(--display);font-size:clamp(28px,7vw,48px);letter-spacing:2px;color:#fff;-webkit-text-stroke:2px #16203A;white-space:nowrap;opacity:0;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0}
+.mv{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;background:var(--panel);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px;padding:10px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.mv:hover:not(:disabled),.mv:focus-visible{background:var(--gold-soft);outline:none}
+.mv:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.mv b{font-size:16px}.mv small{font-weight:700;color:var(--ink-soft);font-size:12.5px}
+.mv .cost{font-weight:800;color:var(--blue);font-size:12px}
+.prompt{font-weight:800;margin:18px 0 0}
+.timer{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;width:100%;background:var(--red)}
+.q{font-weight:800;font-size:18px;margin:0 0 12px}
+.tag{display:inline-block;font-weight:800;font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;margin-bottom:8px;background:var(--gold-soft)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font-weight:700;font-size:15px;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt:hover:not(:disabled),.opt:focus-visible{background:var(--gold-soft);outline:none}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green);color:#fff}
+.opt.wrong{background:#D21F3C;color:#fff}
+.why{font-weight:700;margin:12px 0 0}
+.go{margin-top:12px;font-weight:800;font-size:15px;border:2.5px solid var(--ink);background:var(--gold);color:#16203A;border-radius:6px;padding:9px 20px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.go:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--tint);border:2px solid var(--line);border-radius:6px;padding:8px 12px}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:1px;line-height:1.1}
+.stat small{font-weight:800;color:var(--ink-soft);font-size:12px}
+.end-title{font-family:var(--display);font-weight:400;font-size:clamp(40px,9vw,64px);letter-spacing:2px;margin:0;line-height:1}
+#mute{position:fixed;right:14px;bottom:14px;z-index:9;font-size:20px;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--panel);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ruby" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="34" rx="26" ry="24" fill="#D21F3C" stroke="#16203A" stroke-width="2.5"/>
+      <ellipse cx="32" cy="37" rx="14" ry="10" fill="#000" opacity=".13"/>
+      <path d="M14 24 L50 24" stroke="#16203A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 24 L58 20 M50 24 L57 29" stroke="#16203A" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="23" cy="30" r="6.2" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="25" cy="31" r="2.9" fill="#16203A"/>
+      <circle cx="41" cy="30" r="6.2" fill="#fff" stroke="#16203A" stroke-width="1.2"/><circle cx="43" cy="31" r="2.9" fill="#16203A"/>
+      <path d="M25 44 Q32 49 39 44" fill="none" stroke="#16203A" stroke-width="2.3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <a class="back" href="./">← Back to Heart City</a>
+  <h1>Plaque Wars</h1>
+  <p class="sub">Answer right and Ruby strikes. Answer wrong and the Plaque Monster strikes back.</p>
+
+  <section id="pick" class="card">
+    <h2>Choose your weapon</h2>
+    <div class="weps">
+      <button class="wep" type="button" data-w="katana"><span class="big">🗡️</span><b>Katana</b><small>16 damage · 35% chance of a critical hit ×2</small></button>
+      <button class="wep" type="button" data-w="great"><span class="big">⚔️</span><b>Greatsword</b><small>26 damage · but wrong answers hurt you 6 more</small></button>
+    </div>
+    <p class="hint">You also get 3 spells: 🔥 Fire, ❄️ Frost and ⚡ Thunder. They cost energy, and every right answer gives +25 energy. Answer 3 in a row for a combo (×1.5 damage).</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="arena" id="arena">
+      <div class="bars">
+        <div class="bar"><small><span>RUBY</span><span id="phpT">100</span></small><div class="hp"><i id="phpB"></i></div><div class="en" title="Energy"><i id="enB" style="width:0"></i></div><div class="status" id="pstat" style="text-align:left"></div></div>
+        <div class="bar"><small><span>PLAQUE MONSTER</span><span id="bhpT">250</span></small><div class="hp boss"><i id="bhpB"></i></div><div class="status" id="bstat"></div></div>
+      </div>
+      <div class="fighter me" id="me"><svg viewBox="0 0 64 64" role="img" aria-label="Ruby"><use href="#ruby"/></svg><span class="weapon" id="wep">🗡️</span></div>
+      <div class="fighter boss" id="boss">
+        <svg viewBox="-14 6 114 94" role="img" aria-label="Plaque Monster">
+          <path class="body" d="M10 92 Q4 50 22 30 Q34 14 50 14 Q68 14 80 30 Q96 50 90 92 Z" fill="#F0B323" stroke="#16203A" stroke-width="3"/>
+          <circle cx="30" cy="70" r="5" fill="#fff" opacity=".35"/><circle cx="72" cy="78" r="7" fill="#fff" opacity=".3"/><circle cx="62" cy="26" r="4" fill="#fff" opacity=".35"/>
+          <circle cx="37" cy="46" r="8" fill="#fff" stroke="#16203A" stroke-width="1.5"/><circle cx="35" cy="47" r="3.6" fill="#16203A"/>
+          <circle cx="63" cy="46" r="8" fill="#fff" stroke="#16203A" stroke-width="1.5"/><circle cx="61" cy="47" r="3.6" fill="#16203A"/>
+          <path d="M26 34 L44 40 M74 34 L56 40" stroke="#16203A" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M30 66 L37 59 L44 66 L51 59 L58 66 L65 59 L72 66" fill="none" stroke="#16203A" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M4 60 L-2 30" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><circle cx="-2" cy="26" r="9" fill="#8b6a35" stroke="#16203A" stroke-width="2"/>
+          <ellipse class="shield" cx="50" cy="56" rx="48" ry="44" fill="#9fb4d8" fill-opacity=".35" stroke="#5B7DB8" stroke-width="3" stroke-dasharray="6 4"/>
+        </svg>
+      </div>
+      <div class="flash" id="flash"></div>
+      <div class="banner" id="banner"></div>
+    </div>
+
+    <p class="prompt" id="prompt">Pick your move:</p>
+    <div class="moves" id="moves"></div>
+    <div class="card" id="qcard" hidden>
+      <div class="timer"><i id="tbar"></i></div>
+      <span class="tag" id="qtag"></span>
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div id="after"></div>
+    </div>
+  </section>
+
+  <section id="end" class="card" hidden aria-live="polite"></section>
+</div>
+<button id="mute" type="button" aria-label="Mute sound">🔊</button>
+
+<script>
+(function(){
+'use strict';
+var Q=[
+ ['Which chamber is the most anterior?',['Right ventricle','Left atrium','Right atrium','Left ventricle'],'The RV makes up most of the front of the heart.'],
+ ['Where is the biggest pressure drop in the vascular tree?',['Arterioles','Capillaries','Large arteries','Veins'],'Arterioles are the main site of total peripheral resistance.'],
+ ['Which valve has only 2 cusps?',['Mitral','Tricuspid','Aortic','Pulmonic'],'Mitral = bicuspid. The other three have 3 cusps.'],
+ ['In most people, the PDA comes off which artery?',['Right coronary artery','Left circumflex','LAD','Left main'],'About 85% of people are right-dominant.'],
+ ['After an RCA infarct, which papillary muscle is most likely to rupture?',['Posteromedial','Anterolateral','Septal','Moderator band'],'Posteromedial has a single supply (PDA).'],
+ ['Which part of the conduction system is slowest?',['AV node','Purkinje fibers','Atrial muscle','Ventricular muscle'],'Park At Venture Avenue: Purkinje > atria > ventricles > AV node.'],
+ ['What causes phase 0 of the SA node action potential?',['Ca²⁺ influx (L-type)','Fast Na⁺ influx','K⁺ efflux','Funny current (Iƒ)'],'Pacemaker cells have a slow Ca²⁺ upstroke. Iƒ is phase 4.'],
+ ['A fixed split S2 suggests…',['Atrial septal defect','Aortic stenosis','LBBB','Pulmonic stenosis'],'ASD keeps right-sided volume high in both breathing phases.'],
+ ['Which murmur gets LOUDER with Valsalva?',['Hypertrophic cardiomyopathy','Aortic stenosis','Mitral regurgitation','VSD'],'↓ preload → smaller LV → worse outflow obstruction in HCM.'],
+ ['Which phase of the cardiac cycle uses the most O₂?',['Isovolumetric contraction','Rapid ejection','Isovolumetric relaxation','Rapid filling'],'Building pressure against closed valves costs the most.'],
+ ['Absent y descent in the JVP points to…',['Cardiac tamponade','Constrictive pericarditis','Tricuspid regurgitation','Atrial fibrillation'],'Tamponade blocks RA emptying. Constriction gives a steep y.'],
+ ['Halve a vessel\'s radius. Resistance goes up…',['16×','2×','4×','8×'],'R ∝ 1/r⁴, and 2⁴ = 16.'],
+ ['How do pulmonary vessels respond to hypoxia?',['Vasoconstriction','Vasodilation','No change','Capillary leak'],'Hypoxic vasoconstriction sends blood to well-ventilated lung.'],
+ ['Digoxin raises contractility by blocking…',['Na⁺/K⁺-ATPase','L-type Ca²⁺ channels','β1 receptors','SERCA'],'More Na⁺ inside slows NCX, so more Ca²⁺ stays in.'],
+ ['The S4 heart sound is caused by…',['Atrial kick into a stiff LV','Rapid filling of an overloaded LV','Semilunar valve closure','AV valve closure'],'S4 = stiff ventricle (LVH). Never in AF.'],
+ ['Which ECG finding suggests hypokalemia?',['U waves','Peaked T waves','Short QT','Delta wave'],'Peaked T = hyperkalemia. U waves = hypokalemia.'],
+ ['Most commonly occluded coronary artery?',['LAD','RCA','Left circumflex','Left main'],'LAD > RCA > LCX.'],
+ ['Pericarditis pain refers to the shoulder via which nerve?',['Phrenic nerve','Vagus nerve','Intercostal nerves','Long thoracic nerve'],'The pericardium is innervated by the phrenic nerve (C3–C5).'],
+ ['Normal PR interval?',['120–200 ms','80–120 ms','200–300 ms','Under 100 ms'],'Over 200 ms = 1st-degree AV block.'],
+ ['Cardiac veins drain into the RA through the…',['Coronary sinus','SVC','IVC','Pulmonary veins'],'The coronary sinus opens into the RA near the AV node.'],
+ ['Ivabradine blocks which current?',['Funny current (Iƒ)','L-type Ca²⁺','Delayed-rectifier K⁺','Fast Na⁺'],'It flattens phase 4 → slower heart rate.'],
+ ['Class III antiarrhythmics block…',['K⁺ channels (phase 3)','Na⁺ channels (phase 0)','β1 receptors','Ca²⁺ channels'],'Longer repolarization → longer QT.'],
+ ['LV coronary blood flow peaks during…',['Early diastole','Early systole','Isovolumetric contraction','Late systole'],'In systole the LV squeezes its own vessels shut.'],
+ ['Which vessels have the largest total cross-sectional area?',['Capillaries','Aorta','Arterioles','Venae cavae'],'Huge total area = slowest flow = time for exchange.'],
+ ['Opening snap + diastolic rumble at the apex?',['Mitral stenosis','Aortic regurgitation','Mitral valve prolapse','Tricuspid stenosis'],'A shorter S2–OS gap means more severe MS.'],
+ ['Continuous "machine-like" murmur?',['Patent ductus arteriosus','VSD','Aortic stenosis','ASD'],'Heard best at the left infraclavicular area.'],
+ ['Handgrip DECREASES which murmur?',['Aortic stenosis','Mitral regurgitation','Aortic regurgitation','VSD'],'↑ afterload → less gradient across the stenotic valve.'],
+ ['A big LA causing hoarseness compresses which nerve?',['Left recurrent laryngeal','Phrenic','Right vagus','Superior laryngeal'],'This is Ortner syndrome.'],
+ ['Septic shock profile?',['↓ PCWP, ↑ CO, ↓ SVR','↑ PCWP, ↓ CO, ↑ SVR','↓ PCWP, ↓ CO, ↑ SVR','↑ PCWP, ↑ CO, ↑ SVR'],'Warm shock: vasodilated with high output.'],
+ ['Central chemoreceptors respond to…',['PCO₂ and pH','PO₂ only','Blood pressure','Blood glucose'],'Only peripheral chemoreceptors sense PO₂.']
+];
+var WEAPONS={
+ katana:{name:'Katana slash',icon:'🗡️',dmg:16,desc:'35% crit chance'},
+ great:{name:'Greatsword smash',icon:'⚔️',dmg:26,desc:'Heavy hit'}
+};
+var SPELLS={
+ fire:{name:'Fireball',icon:'🔥',cost:40,dmg:20,desc:'+ burns 8/turn for 3 turns · melts shields'},
+ frost:{name:'Frost Nova',icon:'❄️',cost:30,dmg:14,desc:'+ freezes: blocks the next boss hit'},
+ thunder:{name:'Thunder',icon:'⚡',cost:60,dmg:42,desc:'Massive damage'}
+};
+var BOSS_MAX=250, P_MAX=100, TIME=25, BEST='plaquewars-best';
+var $=function(id){return document.getElementById(id)};
+var arena=$('arena'),meEl=$('me'),bossEl=$('boss'),wepEl=$('wep');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var S,timer;
+
+/* ---------- sound ---------- */
+var AC=null,muted=false;
+function ctx(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function tone(f1,f2,d,wave,v,delay){var a=ctx();if(!a||muted)return;var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=wave||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v,hp){var a=ctx();if(!a||muted)return;var b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);var s=a.createBufferSource();s.buffer=b;var f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp;var g=a.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+var SND={
+ slash:function(){noise(.15,.25,2500);tone(1200,300,.12,'sawtooth',.05)},
+ heavy:function(){noise(.3,.35,250);tone(180,45,.3,'square',.12)},
+ fire:function(){noise(.55,.25,150);tone(320,70,.5,'sawtooth',.07)},
+ frost:function(){tone(1800,2600,.2,'sine',.1);tone(2600,1300,.4,'triangle',.06,.1)},
+ thunder:function(){noise(.8,.45,80);tone(110,35,.7,'square',.15)},
+ hurt:function(){tone(420,90,.3,'square',.12)},
+ right:function(){tone(660,990,.12,'triangle',.12)},
+ wrong:function(){tone(240,140,.25,'sawtooth',.1)},
+ block:function(){tone(1500,1500,.08,'sine',.12);tone(1900,1900,.12,'sine',.08,.08)},
+ crit:function(){tone(880,1760,.15,'square',.08)},
+ win:function(){[523,659,784,1046].forEach(function(f,i){tone(f,f,.22,'triangle',.13,i*.13)})},
+ lose:function(){[392,330,262,196].forEach(function(f,i){tone(f,f*.98,.28,'sawtooth',.08,i*.18)})}
+};
+function snd(k){try{SND[k]&&SND[k]()}catch(e){}}
+$('mute').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';this.setAttribute('aria-label',muted?'Unmute sound':'Mute sound')};
+
+/* ---------- helpers ---------- */
+function wait(ms){return new Promise(function(r){setTimeout(r,reduce?Math.min(ms,150):ms)})}
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function center(e){var a=arena.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}}
+function anim(e,frames,ms,easing){if(reduce)ms=Math.min(ms,120);try{return e.animate(frames,{duration:ms,easing:easing||'ease-out'}).finished}catch(x){return wait(ms)}}
+function fly(icon,from,to,ms,spin){
+  var f=el('span','fx',icon);arena.appendChild(f);
+  var a=center(from),b=center(to);
+  var p=anim(f,[{transform:'translate('+(a.x-20)+'px,'+(a.y-24)+'px) scale(.7)'},{transform:'translate('+(b.x-20)+'px,'+(b.y-24)+'px) scale(1.3) rotate('+(spin||0)+'deg)'}],ms,'ease-in');
+  return p.then(function(){f.remove()});
+}
+function burst(icon,target,n){
+  var c=center(target);
+  for(var i=0;i<n;i++){(function(){var s=el('span','fx',icon);s.style.fontSize='24px';arena.appendChild(s);var ang=Math.random()*Math.PI*2,d=40+Math.random()*50;
+    anim(s,[{transform:'translate('+(c.x-12)+'px,'+(c.y-12)+'px) scale(1)',opacity:1},{transform:'translate('+(c.x-12+Math.cos(ang)*d)+'px,'+(c.y-12+Math.sin(ang)*d)+'px) scale(.3)',opacity:0}],550).then(function(){s.remove()})})()}
+}
+function floatNum(target,text,cls){
+  var c=center(target),n=el('span','num '+cls,text);n.style.left=(c.x-30+Math.random()*30)+'px';n.style.top=(c.y-50)+'px';arena.appendChild(n);
+  anim(n,[{transform:'translateY(0) scale(.6)',opacity:0},{transform:'translateY(-14px) scale(1.15)',opacity:1,offset:.2},{transform:'translateY(-60px) scale(1)',opacity:0}],1100).then(function(){n.remove()});
+}
+function shake(e){return anim(e,[{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],320)}
+function flash(color){var f=$('flash');f.style.background=color;return anim(f,[{opacity:.55},{opacity:0}],350)}
+function banner(text,color){var b=$('banner');b.textContent=text;b.style.color=color||'#fff';return anim(b,[{opacity:0,transform:'translate(-50%,-50%) scale(.5)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)',offset:.2},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.8},{opacity:0,transform:'translate(-50%,-50%) scale(1)'}],1300)}
+function lunge(e,dx){return anim(e,[{transform:'translateX(0)'},{transform:'translateX('+dx+'px)',offset:.4},{transform:'translateX(0)'}],420)}
+
+/* ---------- game ---------- */
+function draw(){
+  $('phpT').textContent=Math.max(0,S.php);$('phpB').style.width=Math.max(0,S.php)/P_MAX*100+'%';
+  $('phpB').style.background=S.php<=30?'#D21F3C':'';
+  $('bhpT').textContent=Math.max(0,S.bhp);$('bhpB').style.width=Math.max(0,S.bhp)/BOSS_MAX*100+'%';
+  $('enB').style.width=S.en+'%';
+  var b=[];if(S.burn)b.push('🔥×'+S.burn);if(S.frozen)b.push('❄️ frozen');if(S.shield)b.push('🛡️ shield');if(S.phase2)b.push('😡 enraged');
+  $('bstat').textContent=b.join('  ');
+  $('pstat').textContent='⚡ '+S.en+' energy'+(S.streak>=2?'   🔥 streak '+S.streak:'');
+  bossEl.classList.toggle('frozen',S.frozen);bossEl.classList.toggle('shielded',S.shield);bossEl.classList.toggle('enraged',S.phase2);
+}
+function start(w){
+  S={w:w,php:P_MAX,bhp:BOSS_MAX,en:0,streak:0,best:0,burn:0,frozen:false,shield:false,phase2:false,turn:0,deck:shuffle(Q),qi:0,right:0,wrong:0,dealt:0,t0:Date.now(),move:null};
+  wepEl.textContent=WEAPONS[w].icon;
+  $('pick').hidden=true;$('end').hidden=true;$('game').hidden=false;
+  draw();renderMoves();ctx();
+  $('game').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+function renderMoves(){
+  var box=$('moves');box.innerHTML='';box.hidden=false;$('prompt').hidden=false;$('qcard').hidden=true;
+  var list=[['weapon',WEAPONS[S.w]]].concat(Object.keys(SPELLS).map(function(k){return[k,SPELLS[k]]}));
+  list.forEach(function(it){
+    var k=it[0],m=it[1],b=el('button','mv');b.type='button';
+    b.appendChild(el('b',null,m.icon+' '+m.name));
+    b.appendChild(el('small',null,m.dmg+' dmg · '+m.desc));
+    b.appendChild(el('span','cost',m.cost?m.cost+' energy':'Free'));
+    b.disabled=!!m.cost&&S.en<m.cost;
+    b.onclick=function(){choose(k)};
+    box.appendChild(b);
+  });
+}
+function choose(k){
+  S.move=k;var m=k==='weapon'?WEAPONS[S.w]:SPELLS[k];
+  if(m.cost){S.en-=m.cost;draw()}
+  $('moves').hidden=true;$('prompt').hidden=true;
+  ask(m);
+}
+function nextQ(){if(S.qi>=S.deck.length){S.deck=shuffle(Q);S.qi=0}return S.deck[S.qi++]}
+function ask(m){
+  var q=nextQ(),card=$('qcard');card.hidden=false;$('after').innerHTML='';
+  $('qtag').textContent='Charging '+m.icon+' '+m.name+'… answer to unleash it';
+  $('q').textContent=q[0];
+  var box=$('opts');box.innerHTML='';
+  shuffle(q[1]).forEach(function(o){var b=el('button','opt',o);b.type='button';b.onclick=function(){answer(b,o===q[1][0],q)};box.appendChild(b)});
+  card.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+  var t0=performance.now(),bar=$('tbar');
+  cancelAnimationFrame(timer);
+  (function tick(now){var left=1-(now-t0)/(TIME*1000);bar.style.width=Math.max(0,left)*100+'%';if(left<=0){answer(null,false,q);return}timer=requestAnimationFrame(tick)})(t0);
+}
+function answer(btn,ok,q){
+  cancelAnimationFrame(timer);
+  var opts=$('opts').children;
+  for(var i=0;i<opts.length;i++){opts[i].disabled=true;if(opts[i].textContent===q[1][0])opts[i].classList.add('right')}
+  if(btn&&!ok)btn.classList.add('wrong');
+  snd(ok?'right':'wrong');
+  resolve(ok,!btn).then(function(){
+    var a=$('after');a.innerHTML='';
+    a.appendChild(el('p','why',(ok?'✅ ':(btn?'❌ ':'⏰ Too slow! '))+q[2]));
+    if(S.bhp<=0||S.php<=0){finish();return}
+    var g=el('button','go','Next turn →');g.type='button';g.onclick=nextTurn;a.appendChild(g);g.focus({preventScroll:true});
+  });
+}
+function hitBoss(dmg,cls){S.bhp=Math.max(0,S.bhp-dmg);S.dealt+=dmg;floatNum(bossEl,'-'+dmg+(cls==='crit'?'!':''),cls);draw()}
+function resolve(ok,timeout){
+  var m=S.move;
+  if(!ok){
+    S.wrong++;S.streak=0;
+    var p=Promise.resolve();
+    if(m!=='weapon'){p=p.then(function(){floatNum(meEl,'fizzle…','info');return wait(500)})}
+    return p.then(bossAttack);
+  }
+  S.right++;S.streak++;S.best=Math.max(S.best,S.streak);S.en=Math.min(100,S.en+25);draw();
+  var base=(m==='weapon'?WEAPONS[S.w]:SPELLS[m]).dmg,mult=1,cls='dmg',notes=[];
+  if(m==='weapon'&&S.w==='katana'&&Math.random()<.35){mult*=2;cls='crit';notes.push('CRITICAL!')}
+  if(S.streak>=3){mult*=1.5;notes.push('COMBO ×'+S.streak)}
+  var shieldMsg=null;
+  if(S.shield){if(m==='fire'){shieldMsg='SHIELD MELTED!'}else{mult*=.5;shieldMsg='SHIELD BLOCKS HALF'}S.shield=false}
+  var dmg=Math.round(base*mult);
+  return attackAnim(m).then(function(){
+    hitBoss(dmg,cls);
+    if(cls==='crit')snd('crit');
+    shake(bossEl);
+    if(m==='fire')S.burn=3;
+    if(m==='frost')S.frozen=true;
+    draw();
+    var msgs=notes.concat(shieldMsg?[shieldMsg]:[]);
+    return msgs.length?banner(msgs.join(' · '),cls==='crit'?'#FF4D6D':'#FFD23F'):wait(400);
+  });
+}
+function attackAnim(m){
+  if(m==='weapon'){
+    if(S.w==='katana'){snd('slash');return Promise.all([lunge(meEl,60),anim(wepEl,[{transform:'rotate(-20deg)'},{transform:'rotate(-80deg)',offset:.3},{transform:'rotate(70deg)',offset:.6},{transform:'rotate(-20deg)'}],420)]).then(function(){burst('✨',bossEl,6);return fly('💨',meEl,bossEl,180)})}
+    snd('heavy');return Promise.all([lunge(meEl,80),anim(wepEl,[{transform:'rotate(-20deg)'},{transform:'rotate(-110deg)',offset:.45},{transform:'rotate(100deg)',offset:.7},{transform:'rotate(-20deg)'}],600)]).then(function(){flash('#fff');burst('💥',bossEl,4);return shake(arena)});
+  }
+  if(m==='fire'){snd('fire');return fly('🔥',meEl,bossEl,520,360).then(function(){flash('#FF7A1A');burst('🔥',bossEl,8)})}
+  if(m==='frost'){snd('frost');return Promise.all([fly('❄️',meEl,bossEl,450,540),wait(90).then(function(){return fly('❄️',meEl,bossEl,450,-540)})]).then(function(){flash('#8FD3FF');burst('❄️',bossEl,10)})}
+  if(m==='thunder'){snd('thunder');var c=center(bossEl),z=el('span','fx','⚡');z.style.fontSize='90px';arena.appendChild(z);
+    return anim(z,[{transform:'translate('+(c.x-45)+'px,-100px) scaleY(1.6)'},{transform:'translate('+(c.x-45)+'px,'+(c.y-70)+'px) scaleY(1.6)'}],260,'ease-in').then(function(){z.remove();return Promise.all([flash('#FFF27A'),shake(arena)])}).then(function(){return flash('#FFF27A')}).then(function(){burst('⚡',bossEl,8)})}
+  return wait(200);
+}
+function bossAttack(){
+  var dmg=S.phase2?18:12;if(S.w==='great')dmg+=6;
+  if(S.frozen){S.frozen=false;draw();snd('block');floatNum(bossEl,'FROZEN!','info');return banner('❄️ Boss is frozen, attack blocked!','#8FD3FF')}
+  var p;
+  if(S.phase2){p=fly('💣',bossEl,meEl,520,-360).then(function(){flash('#D21F3C');burst('💥',meEl,6)})}
+  else{p=lunge(bossEl,-90).then(function(){burst('💥',meEl,3)})}
+  return p.then(function(){snd('hurt');S.php=Math.max(0,S.php-dmg);floatNum(meEl,'-'+dmg,'hurt');shake(meEl);draw();return wait(500)});
+}
+function nextTurn(){
+  S.turn++;$('qcard').hidden=true;
+  var p=Promise.resolve();
+  if(S.burn>0){p=p.then(function(){S.burn--;burst('🔥',bossEl,4);snd('fire');hitBoss(8,'dmg');return wait(650)})}
+  p=p.then(function(){
+    if(S.bhp<=0){finish();return 'end'}
+    if(!S.phase2&&S.bhp<=BOSS_MAX/2){S.phase2=true;draw();snd('thunder');shake(arena);return banner('PHASE 2: ENRAGED!','#FF4D6D').then(function(){floatNum(bossEl,'Clot bombs!','info');return wait(300)})}
+  }).then(function(r){
+    if(r==='end')return 'end';
+    if(S.phase2&&S.turn%4===0&&!S.shield){S.shield=true;draw();snd('block');return banner('🛡️ PLAQUE SHIELD! Fire melts it','#9fb4d8')}
+  }).then(function(r){if(r!=='end')renderMoves()});
+}
+function best(){try{return JSON.parse(localStorage.getItem(BEST))||null}catch(e){return null}}
+function finish(){
+  cancelAnimationFrame(timer);
+  var won=S.bhp<=0,secs=Math.round((Date.now()-S.t0)/1000),acc=Math.round(S.right/Math.max(1,S.right+S.wrong)*100);
+  var prev=best(),rec=false;
+  if(won&&(!prev||S.turn+1<prev.turns||(S.turn+1===prev.turns&&secs<prev.secs))){rec=true;try{localStorage.setItem(BEST,JSON.stringify({turns:S.turn+1,secs:secs}))}catch(e){}}
+  snd(won?'win':'lose');
+  var p=won?anim(bossEl,[{transform:'scale(1) rotate(0)',opacity:1},{transform:'scale(.2) rotate(40deg)',opacity:0}],900):anim(meEl,[{transform:'rotate(0)',opacity:1},{transform:'rotate(-90deg) translateY(20px)',opacity:.3}],800);
+  p.then(function(){
+    $('game').hidden=true;var e=$('end');e.hidden=false;e.innerHTML='';
+    var h=el('p','end-title',won?'Victory! 🏆':'Defeated…');h.style.color=won?'var(--green)':'var(--red)';e.appendChild(h);
+    e.appendChild(el('p','sub',won?'The Plaque Monster has been cleared. Arteries open, Ruby flows free!':'The Plaque Monster wins this round. Review Heart City and come back stronger.'));
+    var st=el('div','stats');
+    [['Accuracy',acc+'%'],['Turns',S.turn+1],['Best streak',S.best],['Damage dealt',S.dealt],['Time',Math.floor(secs/60)+'m '+(secs%60)+'s']].forEach(function(s){var d=el('div','stat');d.appendChild(el('b',null,String(s[1])));d.appendChild(el('small',null,s[0]));st.appendChild(d)});
+    e.appendChild(st);
+    var b=best();
+    if(rec)e.appendChild(el('p','why','🎉 New personal record!'));
+    else if(b)e.appendChild(el('p','hint','Your record on this device: won in '+b.turns+' turns'));
+    var g=el('button','go','Fight again');g.type='button';g.onclick=function(){meEl.style.opacity='';bossEl.style.opacity='';e.hidden=true;$('pick').hidden=false;$('pick').scrollIntoView({behavior:reduce?'auto':'smooth'})};
+    e.appendChild(g);e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  });
+}
+document.querySelectorAll('.wep').forEach(function(b){b.onclick=function(){start(b.dataset.w)}});
+})();
+</script>
+</body>
+</html>
